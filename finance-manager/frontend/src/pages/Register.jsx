@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     UserPlus,
-    Smartphone,
+    Mail,
     ChevronRight,
     ArrowLeft,
     ShieldCheck,
@@ -19,7 +19,7 @@ import api from '../utils/api';
 const Register = () => {
     const [step, setStep] = useState(1);
     const [name, setName] = useState('');
-    const [phone, setPhone] = useState('');
+    const [email, setEmail] = useState('');
     const [pin, setPin] = useState('');
     const [otp, setOtp] = useState('');
     const [loading, setLoading] = useState(false);
@@ -32,16 +32,16 @@ const Register = () => {
         }
     }, [navigate]);
 
-    // Langkah 1: Request OTP ke WA
+    // Langkah 1: Request OTP via Email
     const handleRequestOTP = async (e) => {
         e.preventDefault();
         if (!name.trim()) { toast.error('Nama tidak boleh kosong.'); return; }
-        if (phone.length < 8) { toast.error('Nomor HP tidak valid.'); return; }
+        if (!email.trim() || !email.includes('@')) { toast.error('Email tidak valid.'); return; }
         if (pin.length < 6) { toast.error('PIN harus 6 angka.'); return; }
 
         setLoading(true);
         try {
-            const { data } = await api.post('/auth/request-register-otp', { phone, password: pin, name });
+            const { data } = await api.post('/auth/request-register-otp', { email, password: pin, name });
 
             // DEV FALLBACK
             if (data.devOTP) {
@@ -53,7 +53,7 @@ const Register = () => {
                 });
             } else {
                 setDevMode(false);
-                toast.success('Kode OTP dikirim ke WhatsApp!', { icon: '📲' });
+                toast.success('Kode OTP dikirim ke email Anda.', { icon: '📧' });
             }
             setStep(2);
         } catch (error) {
@@ -66,12 +66,23 @@ const Register = () => {
     // Langkah 2: Verifikasi OTP
     const handleVerifyOTP = async (e) => {
         e.preventDefault();
-        if (otp.length !== 4) { toast.error('Masukkan 4 digit kode OTP.'); return; }
+        if (otp.length !== 6) { toast.error('Masukkan 6 digit kode OTP.'); return; }
 
         setLoading(true);
         try {
-            const { data } = await api.post('/auth/verify-register-otp', { phone, otp });
+            const { data } = await api.post('/auth/verify-register-otp', { email, otp });
             localStorage.setItem('token', data.token);
+            try {
+                const payload = JSON.parse(atob(data.token.split('.')[1]));
+                const userObj = {
+                    id: payload.id,
+                    username: payload.username,
+                    name: payload.name || 'User'
+                };
+                localStorage.setItem('user', JSON.stringify(userObj));
+            } catch (err) {
+                console.error('JWT Parse error:', err);
+            }
             toast.success('Pendaftaran Berhasil!', { icon: '🎉' });
             window.location.href = '/';
         } catch (error) {
@@ -155,21 +166,20 @@ const Register = () => {
                                             </div>
                                         </div>
 
-                                        {/* Phone Input */}
+                                        {/* Email Input */}
                                         <div className="space-y-2">
-                                            <label className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Nomor WhatsApp</label>
+                                            <label className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">Email</label>
                                             <div className="group relative">
-                                                <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 border-r border-slate-200 pr-3">
-                                                    <span className="text-slate-400 font-bold text-sm">+62</span>
+                                                <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pr-3">
+                                                    <Mail className="text-slate-400" />
                                                 </div>
                                                 <input
-                                                    type="tel"
-                                                    value={phone}
-                                                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                                                    className="w-full pl-16 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white transition-all font-bold text-slate-800"
-                                                    placeholder="81234567890"
+                                                    type="email"
+                                                    value={email}
+                                                    onChange={(e) => setEmail(e.target.value)}
+                                                    className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white transition-all font-bold text-slate-800"
+                                                    placeholder="nama@domain.com"
                                                 />
-                                                <Smartphone className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300" />
                                             </div>
                                         </div>
 
@@ -221,7 +231,7 @@ const Register = () => {
                                 <div className="mb-8">
                                     <h2 className="text-xl font-bold text-slate-800 mb-2">Verifikasi OTP 🔐</h2>
                                     <p className="text-sm text-slate-500 leading-relaxed">
-                                        Masukkan kode unik yang kami kirimkan ke <span className="text-blue-600 font-bold">+62 {phone}</span>
+                                        Masukkan kode unik yang kami kirimkan ke <span className="text-blue-600 font-bold">{email}</span>
                                     </p>
                                 </div>
 
@@ -230,9 +240,9 @@ const Register = () => {
                                         <input
                                             type="tel"
                                             value={otp}
-                                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                                             className="w-full max-w-[240px] px-4 py-5 text-center text-4xl font-black tracking-[0.5em] bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white text-blue-600 shadow-inner"
-                                            placeholder="0000"
+                                            placeholder="000000"
                                             autoFocus
                                         />
                                     </div>

@@ -10,6 +10,7 @@ router.get('/', (req, res) => {
     const users = data.users || [];
     const txs = data.transactions || [];
     const dbFile = path.join(__dirname, '../data.json');
+    const waDisabled = process.env.WA_DISABLED === 'true';
     
     const stats = {
         totalUsers: users.length,
@@ -55,7 +56,7 @@ router.get('/', (req, res) => {
                     <button onclick="location.reload()" class="p-3 bg-white/10 hover:bg-white/20 rounded-2xl transition-all">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                     </button>
-                    <a href="/qr" class="px-6 py-3 bg-white text-[#1880f0] rounded-2xl font-bold text-sm shadow-xl active:scale-95 transition-all">WhatsApp Gateway</a>
+                    ${waDisabled ? '<div class="px-6 py-3 rounded-2xl text-sm font-bold text-white bg-slate-700 shadow-xl">WA Disabled</div>' : '<a href="/qr" class="px-6 py-3 bg-white text-[#1880f0] rounded-2xl font-bold text-sm shadow-xl active:scale-95 transition-all">WhatsApp Gateway</a>'}
                 </div>
             </div>
         </header>

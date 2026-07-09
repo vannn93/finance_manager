@@ -1,96 +1,153 @@
 # Finance Manager App 💰
 
-Aplikasi web manajemen keuangan yang lengkap dengan fitur OCR, integrasi WhatsApp bot, dan analisis AI menggunakan Gemini.
+Aplikasi web manajemen keuangan dengan login OTP melalui email, halaman dashboard frontend, dan backend yang bisa dijalankan di Render.
 
 ---
 
-## 📋 Panduan Awal (Wajib Baca)
+## 📋 Struktur Proyek
 
-Aplikasi ini dibagi menjadi dua bagian utama:
-1.  **Backend (Server)**: Mengelola database, bot WA, dan logika AI.
-2.  **Frontend (Interface)**: Tampilan website yang kamu lihat di browser.
-
----
-
-## 🛠️ Persiapan Lingkungan (Prerequisites)
-
-Sebelum menjalankan aplikasi, pastikan laptop kamu sudah siap:
-
-### 1. Install Node.js
-*   Download di [nodejs.org](https://nodejs.org/) (pilih yang versi **LTS**).
-*   Setelah install, buka Terminal (Command Prompt/PowerShell) dan cek dengan mengetik: `node -v`. Pastikan muncul versinya.
-
-### 2. Install dan Setup MongoDB (Database)
-Aplikasi ini butuh database untuk menyimpan data transaksi kamu.
-*   **Download**: [MongoDB Community Server](https://www.mongodb.com/try/download/community).
-*   **Install**: Jalankan installer-nya. Ikuti langkahnya (tekan Next terus), pastikan centang **"Install MongoDB as a Service"**.
-*   **Verify**: 
-    1. Cari aplikasi namanya **MongoDB Compass** di laptop kamu (biasanya terinstall otomatis bareng database).
-    2. Buka MongoDB Compass.
-    3. Klik button **"Connect"** (menggunakan URI default: `mongodb://localhost:27017`).
-    4. Kalau berhasil masuk dan tidak ada error, artinya database sudah jalan di laptopmu.
+Proyek terbagi menjadi dua bagian utama:
+1. **Backend** (`backend/`): Server Node.js, otentikasi email OTP, penyimpanan data sederhana di `backend/data.json`, dan API untuk fitur keuangan.
+2. **Frontend** (`frontend/`): Aplikasi React/Vite yang UI-nya menghubungkan ke backend.
 
 ---
 
-## 📥 Langkah Instalasi Detail
+## ✅ Kebutuhan Sistem
 
-PENTING: Jangan menjalankan `npm install` di folder utama. Kamu harus masuk ke masing-masing folder (backend & frontend).
+- Node.js v18 atau lebih baru
+- npm (biasanya sudah tersedia bersama Node.js)
 
-### Langkah 1: Setup Backend
-1.  Buka terminal baru.
-2.  Masuk ke folder backend: `cd backend`
-3.  **Hapus folder `node_modules` jika ada** (ini folder sampah/cache dari laptop orang lain yang jangan di-copy).
-4.  Jalankan perintah instalasi:
-    ```bash
-    npm install
-    ```
-    *Tunggu sampai selesai. Perintah ini akan mendownload semua "bahan baku" aplikasi berdasarkan file `package.json` kamu.*
+---
 
-### Langkah 2: Setup Konfigurasi (.env)
-Masih di dalam folder `backend`, buat file baru bernama `.env`. Ketik isinya seperti ini:
+## 📥 Installasi
+
+### 1. Backend
+
+```bash
+cd backend
+npm install
+```
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+```
+
+---
+
+## ⚙️ Konfigurasi Backend
+
+Di folder `backend/`, buat file `.env` dan isi dengan nilai berikut:
+
 ```env
 PORT=5000
-MONGO_URI=mongodb://127.0.0.1:27017/finance_manager
-JWT_SECRET=bebas_pilih_kata_rahasia_apa_saja
-GEMINI_API_KEY=KODE_API_KEY_KAMU_DI_SINI
+JWT_SECRET=pilih_rahasia_yang_panjang
+GEMINI_API_KEY=KODE_API_GOOGLE_AI_JIKA_INGIN_DIGUNAKAN
+DEV_MODE=true
+WA_DISABLED=true
+EMAIL_HOST=smtp.example.com
+EMAIL_PORT=587
+EMAIL_USER=your-email-user
+EMAIL_PASS=your-email-password
+EMAIL_FROM="AutoWallet <no-reply@example.com>"
 ```
-*Note: Ambil API Key gratis di [Google AI Studio](https://aistudio.google.com/).*
 
-### Langkah 3: Setup Frontend
-1.  Buka terminal **BARU** lagi (jangan tutup terminal backend).
-2.  Masuk ke folder frontend: `cd frontend`
-3.  **Hapus folder `node_modules` jika ada**.
-4.  Jalankan perintah instalasi:
-    ```bash
-    npm install
-    ```
+Catatan:
+- `WA_DISABLED=true` membuat backend hanya menggunakan Email OTP dan tidak menginisialisasi WhatsApp.
+- Jika SMTP belum dikonfigurasi, `DEV_MODE=true` akan mengembalikan `devOTP` dalam response saat request OTP.
+- `GEMINI_API_KEY` hanya diperlukan jika kamu ingin menggunakan fitur analisis AI.
 
 ---
 
-## 🚀 Cara Menjalankan
+## 🚀 Menjalankan Secara Lokal
 
-Kamu harus menyalakan dua "mesin" sekaligus di dua terminal berbeda:
+1. Buka terminal baru di folder `backend`:
 
-### 1. Terminal Backend (Wajib Pertama)
-Pastikan kamu ada di folder `backend`, lalu ketik:
 ```bash
+cd backend
 npm run dev
 ```
-*   Jika muncul QR Code di terminal, silakan scan pakai WhatsApp kamu agar bot WA aktif.
-*   Pastikan ada tulisan `Server running on port 5000` dan `Database Connected`.
 
-### 2. Terminal Frontend
-Pastikan kamu ada di folder `frontend`, lalu ketik:
+2. Buka terminal baru di folder `frontend`:
+
 ```bash
+cd frontend
 npm run dev
 ```
-*   Akan muncul link seperti `http://localhost:5173`.
-*   Ctrl + Klik link tersebut atau copy ke browser kamu (Chrome/Edge).
+
+3. Buka browser ke `http://localhost:5173`
 
 ---
 
-## ❓ FAQ / Masalah Umum
+## 📦 Build untuk Produksi
 
-*   **"npm install error"**: Pastikan koneksi internet stabil. Jika gagal di tengah jalan, hapus folder `node_modules`, lalu ketik `npm install` lagi.
-*   **"Database Error"**: Buka MongoDB Compass, pastikan bisa connect. Jika tidak bisa, coba restart laptop atau cek di 'Services' Windows apakah MongoDB sudah 'Running'.
-*   **"Node is not recognized"**: Kamu belum install Node.js atau belum restart terminal setelah install.
+### Backend
+
+```bash
+cd backend
+npm run start
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm run build
+```
+
+---
+
+## 🌐 Deploy ke Render
+
+Untuk mendeploy di Render, gunakan `render.yaml` di root repositori. 
+
+- Backend harus diset sebagai Web Service Node.js.
+- Frontend bisa diset sebagai Static Site.
+- Pastikan environment variable berikut diatur di Render:
+  - `JWT_SECRET`
+  - `WA_DISABLED=true`
+  - `EMAIL_HOST`
+  - `EMAIL_PORT`
+  - `EMAIL_USER`
+  - `EMAIL_PASS`
+  - `EMAIL_FROM`
+  - `GEMINI_API_KEY` (opsional)
+  - `VITE_API_URL` di service frontend ke URL backend Render.
+
+Jika kamu menggunakan Click-to-deploy atau manual deploy di Render, pastikan `frontend` memanggil backend dengan `VITE_API_URL`.
+
+---
+
+## 🔧 Frontend Environment
+
+Jika frontend dideploy terpisah, set env variabel `VITE_API_URL` di hosting frontend kamu ke URL backend, misalnya:
+
+```env
+VITE_API_URL=https://finance-backend.onrender.com
+```
+
+Jika kamu menjalankan frontend dan backend bersamaan di lokal, frontend akan otomatis mencoba `http://localhost:5000`.
+
+---
+
+## 💡 Email OTP
+
+Backend sekarang menggunakan email untuk mengirim OTP pada registrasi dan login. Jika SMTP belum dikonfigurasi,
+backend akan tetap bekerja dalam mode development dengan `DEV_MODE=true` dan mengembalikan `devOTP` ke frontend.
+
+---
+
+## 📌 Catatan Penting
+
+- Proyek ini menggunakan database file sederhana `backend/data.json`.
+- Jangan commit file `.env` yang berisi kredensial.
+- `backend/.env.example` dan `frontend/.env.example` sudah tersedia untuk referensi.
+
+---
+
+## 🧪 Verifikasi
+
+- Frontend sudah berhasil dibangun dengan `npm run build`.
+- Backend dicek dengan `node --check backend/server.js` tanpa error.

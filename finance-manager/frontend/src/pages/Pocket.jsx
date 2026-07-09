@@ -20,7 +20,7 @@ const Pocket = () => {
     const [selectedQR, setSelectedQR] = useState(null);
 
     const payload = getUserPayload();
-    const userPhone = payload?.username || 'User';
+    const userEmail = payload?.username || 'User';
 
     useEffect(() => { fetchPockets(); }, []);
 
@@ -123,8 +123,8 @@ const Pocket = () => {
 
                         <div className="flex justify-between items-end">
                             <div>
-                                <p className="text-blue-200 text-[10px]">Nomor WhatsApp</p>
-                                <p className="text-sm font-bold tracking-wide">+62 {userPhone}</p>
+                                <p className="text-blue-200 text-[10px]">Email</p>
+                                <p className="text-sm font-bold tracking-wide">{userEmail}</p>
                             </div>
                             <WalletIcon size={20} className="opacity-40" />
                         </div>

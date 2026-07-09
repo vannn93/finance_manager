@@ -53,7 +53,7 @@ const detectBackendPort = async () => {
     const hostname = window.location.hostname || 'localhost';
     for (const port of BACKEND_PORTS) {
         try {
-            const res = await axios.get(`http://${hostname}:${port}/api/wa-status`, { timeout: 2000 });
+            const res = await axios.get(`http://${hostname}:${port}/api/health`, { timeout: 2000 });
             if (res.status === 200) {
                 console.log(`[API] Backend detected on port ${port}`);
                 sessionStorage.setItem('backend_port', port.toString());
@@ -71,3 +71,8 @@ const detectBackendPort = async () => {
 detectBackendPort();
 
 export default api;
+
+
+
+
+

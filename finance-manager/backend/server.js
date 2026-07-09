@@ -23,6 +23,7 @@ app.use('/admin', adminRoutes);
 app.get('/qr', (req, res) => {
     const fs = require('fs');
     const qrPath = path.join(__dirname, 'qr.png');
+    const waDisabled = process.env.WA_DISABLED === 'true';
 
     // Create a simple HTML wrapper to auto-refresh
     let html = `
@@ -48,7 +49,12 @@ app.get('/qr', (req, res) => {
                     <h2>AutoWallet WhatsApp</h2>
     `;
 
-    if (fs.existsSync(qrPath)) {
+    if (waDisabled) {
+        html += `
+            <p class="status" style="color: #d97706;">WhatsApp Gateway disabled.</p>
+            <p>Backend sekarang menggunakan Email OTP dan tidak membutuhkan WhatsApp untuk login.</p>
+        `;
+    } else if (fs.existsSync(qrPath)) {
         html += `
             <p class="status">Scan QR Code di bawah dengan WhatsApp Anda:</p>
             <img src="/qr-image?t=${Date.now()}" />
@@ -88,6 +94,10 @@ app.get('/qr-image', (req, res) => {
 app.get('/api/wa-status', (req, res) => {
     const wa = require('./utils/wa');
     res.json({ isReady: wa.isReady });
+});
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'ok' });
 });
 
 app.get('/api/wa-reset', async (req, res) => {

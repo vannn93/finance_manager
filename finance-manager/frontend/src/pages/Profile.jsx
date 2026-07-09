@@ -67,7 +67,7 @@ const MenuItem = ({ icon: Icon, iconBg, label, value, onClick }) => (
 
 const Profile = () => {
     const payload = getUserPayload();
-    const userPhone = payload?.username || 'User';
+    const userEmail = payload?.username || 'User';
     const userId = payload?.id || 'anon';
     const isDemo = localStorage.getItem('isDemo') === 'true';
 
@@ -133,9 +133,9 @@ const Profile = () => {
     const faqs = [
         { q: 'Bagaimana cara menambah transaksi?', a: 'Tekan ikon + di halaman Beranda atau Aktivitas, lalu isi form transaksi.' },
         { q: 'Bagaimana cara menambah rekening ke Pocket?', a: 'Masuk ke menu Pocket, tekan "+ Tambah", isi Nama Bank & Nomor Rekening.' },
-        { q: 'Bagaimana jika lupa PIN?', a: 'Logout, lalu login ulang via OTP WhatsApp. Setelah masuk, ubah PIN di menu Keamanan & PIN.' },
+        { q: 'Bagaimana jika lupa PIN?', a: 'Logout, lalu login ulang via OTP Email. Setelah masuk, ubah PIN di menu Keamanan & PIN.' },
         { q: 'Apakah data saya aman?', a: 'Ya. Data tersimpan lokal di server dengan enkripsi JWT. Nomor rekening hanya disimpan sebagai referensi QR Code.' },
-        { q: 'Tidak menerima OTP?', a: 'Pastikan nomor WA Anda aktif dan ada sinyal. Tunggu 60 detik lalu minta kirim ulang.' },
+        { q: 'Tidak menerima OTP?', a: 'Pastikan email Anda benar dan periksa folder spam. Tunggu 60 detik lalu minta kirim ulang.' },
     ];
     const [openFaq, setOpenFaq] = useState(null);
 
@@ -152,7 +152,7 @@ const Profile = () => {
                     <div className="w-24 h-24 bg-white rounded-full p-1.5 shadow-xl border-[3px] border-white overflow-hidden mb-3">
                         <img src={avatarUrl} alt="Avatar" className="w-full h-full rounded-full bg-blue-50 object-cover" />
                     </div>
-                    <h2 className="text-white font-extrabold text-base">+62 {userPhone}</h2>
+                    <h2 className="text-white font-extrabold text-base">{userEmail}</h2>
                     <span className={`text-xs font-bold px-3 py-1 rounded-full mt-1.5 mb-4 ${isDemo ? 'text-orange-700 bg-orange-200' : 'text-blue-700 bg-blue-100'}`}>
                         {isDemo ? '🚀 Mode Demo' : '✅ Akun Terverifikasi'}
                     </span>
@@ -215,8 +215,8 @@ const Profile = () => {
                     <div className="bg-slate-50 rounded-xl p-4 flex items-center gap-4">
                         <img src={avatarUrl} alt="Avatar" className="w-14 h-14 rounded-full bg-blue-50" />
                         <div>
-                            <p className="text-xs text-slate-400 font-medium">Nomor WhatsApp Terdaftar</p>
-                            <p className="text-base font-extrabold text-slate-800">+62 {userPhone}</p>
+                            <p className="text-xs text-slate-400 font-medium">Email Terdaftar</p>
+                            <p className="text-base font-extrabold text-slate-800">{userEmail}</p>
                             <span className="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full font-bold">Terverifikasi ✅</span>
                         </div>
                     </div>
@@ -224,7 +224,7 @@ const Profile = () => {
                         <p className="text-xs text-slate-400 font-medium mb-1">ID Akun</p>
                         <p className="text-xs font-mono text-slate-600 break-all">{userId}</p>
                     </div>
-                    <p className="text-xs text-slate-400 text-center">Untuk mengubah nomor WA, hubungi dukungan kami.</p>
+                    <p className="text-xs text-slate-400 text-center">Untuk mengubah email terdaftar, hubungi dukungan kami.</p>
                 </div>
             </Modal>
 
@@ -330,7 +330,7 @@ const Profile = () => {
                         rel="noreferrer"
                         className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-sm transition-colors active:scale-95"
                     >
-                        <span>💬</span> Chat WhatsApp 085648601964
+                        <span>💬</span> Hubungi support@autowallet.example.com
                     </a>
                 </div>
             </Modal>

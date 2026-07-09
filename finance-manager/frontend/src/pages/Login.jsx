@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     MessageSquare,
-    Smartphone,
+    Mail,
     ChevronRight,
     ArrowLeft,
     ShieldCheck,
@@ -17,7 +17,7 @@ import api from '../utils/api';
 
 const Login = () => {
     const [step, setStep] = useState(1);
-    const [phone, setPhone] = useState('');
+    const [email, setEmail] = useState('');
     const [pin, setPin] = useState('');
     const [otp, setOtp] = useState('');
     const [loading, setLoading] = useState(false);
@@ -48,11 +48,11 @@ const Login = () => {
 
 
 
-    // Langkah 1: Minta OTP ke WA (Setelah cek PIN)
+    // Langkah 1: Minta OTP ke Email (Setelah cek PIN)
     const handleRequestOTP = async (e) => {
         e?.preventDefault();
-        if (phone.length < 8) {
-            toast.error('Nomor HP tidak valid.');
+        if (!email.trim() || !email.includes('@')) {
+            toast.error('Alamat email tidak valid.');
             return;
         }
         if (pin.length < 6) {
@@ -61,7 +61,7 @@ const Login = () => {
         }
         setLoading(true);
         try {
-            const { data } = await api.post('/auth/request-otp', { phone, password: pin });
+            const { data } = await api.post('/auth/request-otp', { email, password: pin });
 
             // DEV FALLBACK
             if (data.devOTP) {
@@ -73,7 +73,7 @@ const Login = () => {
                 });
             } else {
                 setDevMode(false);
-                toast.success('Kode OTP dikirim ke WhatsApp!', { icon: '📲' });
+                toast.success('Kode OTP dikirim ke email Anda.', { icon: '📧' });
             }
             setStep(2);
         } catch (error) {
@@ -86,13 +86,13 @@ const Login = () => {
     // Langkah 2: Verifikasi OTP
     const handleVerifyOTP = async (e) => {
         e.preventDefault();
-        if (otp.length !== 4) {
-            toast.error('Masukkan 4 digit kode OTP.');
+        if (otp.length !== 6) {
+            toast.error('Masukkan 6 digit kode OTP.');
             return;
         }
         setLoading(true);
         try {
-            const { data } = await api.post('/auth/verify-otp', { phone, otp });
+            const { data } = await api.post('/auth/verify-otp', { email, otp });
             localStorage.setItem('token', data.token);
 
             // Decrypt token to save user info to localStorage
@@ -202,28 +202,27 @@ const Login = () => {
                                 <div className="mb-8">
                                     <h2 className="text-xl font-bold text-slate-800 mb-2">Selamat Datang 👋</h2>
                                     <p className="text-sm text-slate-500 leading-relaxed">
-                                        Masuk dengan nomor WhatsApp Anda untuk mulai mengelola keuangan.
+                                        Masuk dengan email Anda untuk mulai mengelola keuangan.
                                     </p>
                                 </div>
 
                                 <form onSubmit={handleRequestOTP} className="space-y-6">
                                     <div className="space-y-2">
                                         <label className="text-xs font-bold text-slate-400 uppercase tracking-widest px-1">
-                                            Nomor WhatsApp
+                                            Email
                                         </label>
                                         <div className="group relative">
-                                            <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 border-r border-slate-200 pr-3">
-                                                <span className="text-slate-400 font-bold text-sm">+62</span>
+                                            <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 pr-3">
+                                                <Mail className="text-slate-400" />
                                             </div>
                                             <input
-                                                type="tel"
-                                                value={phone}
-                                                onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                                                className="w-full pl-16 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-800 tracking-wide text-lg"
-                                                placeholder="81234567890"
+                                                type="email"
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/5 transition-all font-bold text-slate-800 tracking-wide text-lg"
+                                                placeholder="nama@domain.com"
                                                 autoFocus
                                             />
-                                            <Smartphone className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-300 group-focus-within:text-blue-500 transition-colors" />
                                         </div>
                                     </div>
 
@@ -288,13 +287,13 @@ const Login = () => {
                                     onClick={() => { setStep(1); setOtp(''); }}
                                     className="mb-6 flex items-center gap-2 text-slate-400 hover:text-slate-600 font-bold text-sm transition-colors"
                                 >
-                                    <ArrowLeft className="w-4 h-4" /> Kemasukan Nomor
+                                    <ArrowLeft className="w-4 h-4" /> Kembali
                                 </button>
 
                                 <div className="mb-8">
                                     <h2 className="text-xl font-bold text-slate-800 mb-2">Verifikasi OTP 🔐</h2>
                                     <p className="text-sm text-slate-500 leading-relaxed">
-                                        Masukkan 4 digit kode yang kami kirimkan ke <span className="text-blue-600 font-bold">+62 {phone}</span>
+                                        Masukkan 6 digit kode yang kami kirimkan ke <span className="text-blue-600 font-bold">{email}</span>
                                     </p>
                                 </div>
 
@@ -303,9 +302,9 @@ const Login = () => {
                                         <input
                                             type="tel"
                                             value={otp}
-                                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                                            onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                                             className="w-full max-w-[240px] px-4 py-5 text-center text-4xl font-black tracking-[0.5em] bg-slate-50 border border-slate-100 rounded-2xl outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/5 transition-all text-blue-600 shadow-inner"
-                                            placeholder="0000"
+                                            placeholder="000000"
                                             autoFocus
                                         />
                                     </div>
@@ -351,7 +350,7 @@ const Login = () => {
                     ) || (
                             <div className="flex items-center gap-2 text-slate-400 font-medium text-xs bg-slate-100 px-4 py-2 rounded-full">
                                 <MessageSquare className="w-3 h-3" />
-                                Cek WhatsApp Anda
+                                Cek email Anda
                             </div>
                         )}
                     <div className="flex items-center gap-2 text-slate-400">

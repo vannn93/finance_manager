@@ -1,0 +1,36 @@
+services:
+  - type: web_service
+    name: finance-manager-backend
+    env: node
+    plan: free
+    branch: main
+    buildCommand: cd backend && npm install
+    startCommand: cd backend && npm run start
+    envVars:
+      - key: WA_DISABLED
+        value: "true"
+      - key: JWT_SECRET
+        value: "your-jwt-secret"
+      - key: EMAIL_HOST
+        value: "smtp.example.com"
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USER
+        value: "your-smtp-username"
+      - key: EMAIL_PASS
+        value: "your-smtp-password"
+      - key: EMAIL_FROM
+        value: "AutoWallet <no-reply@example.com>"
+      - key: GEMINI_API_KEY
+        value: "your-google-ai-key"
+
+  - type: static_site
+    name: finance-manager-frontend
+    env: static
+    plan: free
+    branch: main
+    buildCommand: cd frontend && npm install && npm run build
+    publishPath: frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        value: "https://finance-manager-backend.onrender.com"
