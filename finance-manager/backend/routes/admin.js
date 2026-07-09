@@ -144,7 +144,7 @@ router.get('/', (req, res) => {
                                                     </div>
                                                     <div>
                                                         <p class="font-bold text-sm text-slate-800">${u.name || 'Anonymous'}</p>
-                                                        <p class="text-[11px] text-slate-400 font-medium">+${u.username}</p>
+                                                        <p class="text-[11px] text-slate-400 font-medium">${u.username}</p>
                                                     </div>
                                                 </div>
                                             </td>
