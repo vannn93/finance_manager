@@ -1,0 +1,85 @@
+{
+  "users": [
+    {
+      "id": "demo123",
+      "username": "demo",
+      "password": "demo"
+    },
+    {
+      "id": "1779259779206",
+      "username": "6285335433509",
+      "name": "sasaf",
+      "password": "$2b$10$CMg7lWezGC4VgHfEigERl.74PUTviDBV/vuZCpNj5VlGPrZnK6luK"
+    },
+    {
+      "id": "1779336809414",
+      "username": "6282142049377",
+      "name": "davin",
+      "password": "$2b$10$P3zQVl.JTmov5qRyXaOf.e3UV6FhXiQf0nuhN2YIfza2Apf6WDxH2"
+    },
+    {
+      "id": "1779434103316",
+      "username": "6281515296365",
+      "name": "yusuf",
+      "password": "$2b$10$T9S3VrDOBxJ7c9pBRjhYeOn3qW3cUoDcf6fTb55epqtW2D4tQK5Ve"
+    },
+    {
+      "id": "1780986911217",
+      "username": "6282313310537",
+      "name": "Mrk",
+      "password": "$2b$10$sRnsjxePHVmp486Dxd5oyutSdVFJGZdDLDXX7pAPED5EQAudF2A.S"
+    }
+  ],
+  "transactions": [
+    {
+      "_id": "1779349039570",
+      "userId": "1777521904855",
+      "type": "income",
+      "amount": 50000,
+      "category": "gaji",
+      "description": "gaji",
+      "date": "2026-05-21T07:37:19.570Z",
+      "proofImage": "/uploads/1779349016301.jpg"
+    },
+    {
+      "_id": "1780986947200",
+      "userId": "1780986911217",
+      "type": "income",
+      "amount": 53000,
+      "category": "Gaji",
+      "description": "Gaji",
+      "date": "2026-06-09T06:35:47.200Z",
+      "proofImage": null
+    },
+    {
+      "_id": "1780987791285",
+      "userId": "1779434103316",
+      "type": "income",
+      "amount": 25000,
+      "category": "Top Up",
+      "description": "Pemasukan",
+      "date": "2026-06-09T06:49:51.285Z",
+      "proofImage": "/uploads/1780987770454.jpg"
+    }
+  ],
+  "pockets": [
+    {
+      "_id": "1776307886374",
+      "userId": "1776157174560",
+      "bankName": "seabank",
+      "accountNumber": "901271420660"
+    },
+    {
+      "_id": "1777522614226",
+      "userId": "1777521904855",
+      "bankName": "dana1234567890",
+      "accountNumber": "123456789"
+    },
+    {
+      "_id": "1779434361763",
+      "userId": "1779434103316",
+      "bankName": "dana",
+      "accountNumber": "081515296365"
+    }
+  ]
+}
