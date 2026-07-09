@@ -8,3 +8,6 @@ services:
     buildCommand: npm install
     startCommand: npm start
     autoDeploy: true
+    envVars:
+      - key: DEV_MODE
+        value: "true"
