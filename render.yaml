@@ -4,7 +4,7 @@ services:
     env: node
     plan: free
     branch: main
-    root: finance-manager/backend
+    rootDirectory: finance-manager/backend
     buildCommand: npm install
     startCommand: npm start
     autoDeploy: true
