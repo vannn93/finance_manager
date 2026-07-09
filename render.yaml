@@ -4,9 +4,8 @@ services:
     env: node
     plan: free
     branch: main
-    rootDirectory: finance-manager/backend
-    buildCommand: npm install
-    startCommand: npm start
+    buildCommand: cd finance-manager/backend && npm install
+    startCommand: cd finance-manager/backend && npm start
     autoDeploy: true
     envVars:
       - key: DEV_MODE
