@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: finance-manager-backend
+    env: node
+    plan: free
+    branch: main
+    root: finance-manager/backend
+    buildCommand: npm install
+    startCommand: npm start
+    autoDeploy: true
