@@ -6,6 +6,7 @@ const { execSync } = require('child_process');
 
 const QR_PATH = path.join(__dirname, '../qr.png');
 const AUTH_PATH = path.join(__dirname, '../.wwebjs_auth');
+const WA_DISABLED = process.env.WA_DISABLED === 'true';
 
 let client = null;
 let isReady = false;
@@ -202,6 +203,14 @@ const buildClient = () => {
 
 // ─── Main init ───────────────────────────────────────────────────────────────
 const initializeClient = async (forceClean = false) => {
+    if (WA_DISABLED) {
+        console.log('[WA] WA initialization is disabled by WA_DISABLED=true');
+        status.lastError = 'WA disabled by environment';
+        status.isInitializing = false;
+        status.isReady = false;
+        return;
+    }
+
     if (isInitializing) {
         console.log('[WA] Sudah dalam proses init, skip...');
         return;
@@ -359,6 +368,12 @@ const scheduleReconnect = (forceClean = false) => {
 const resetClient = async () => {
     console.log('[WA] ===== MANUAL RESET DIMINTA =====');
 
+    if (WA_DISABLED) {
+        console.log('[WA] Reset skipped because WA is disabled by environment');
+        status.lastError = 'WA disabled by environment';
+        return;
+    }
+
     // Cancel any pending reconnects
     if (reconnectTimer) {
         clearTimeout(reconnectTimer);
@@ -458,10 +473,10 @@ const sendOTP = async (targetNumber, code) => {
 };
 
 // ─── Expose status ───────────────────────────────────────────────────────────
-const getStatus = () => ({ ...status, hasExistingSession: hasExistingSession() });
+const getStatus = () => ({ ...status, hasExistingSession: hasExistingSession(), disabled: WA_DISABLED });
 
 // ─── Start (reuse session if exists – NO forceClean!) ───────────────────────
-console.log(`[WA] Startup – existing session? ${hasExistingSession()}`);
+console.log(`[WA] Startup – existing session? ${hasExistingSession()}, disabled=${WA_DISABLED}`);
 initializeClient(false);
 
 // Clean up on exit
@@ -476,6 +491,7 @@ process.on('SIGINT', async () => {
 
 const waitForReady = (timeout = 60000) => {
     return new Promise((resolve, reject) => {
+        if (WA_DISABLED) return reject(new Error('WhatsApp is disabled by environment'));
         if (isReady) return resolve();
         const start = Date.now();
         const check = () => {
@@ -488,6 +504,9 @@ const waitForReady = (timeout = 60000) => {
 };
 
 const ensureReady = async (forceClean = false) => {
+    if (WA_DISABLED) {
+        throw new Error('WhatsApp is disabled by environment');
+    }
     if (isReady) return;
     if (!isInitializing) {
         console.log('[WA] ensureReady: initializing client');

@@ -10,3 +10,5 @@ services:
     envVars:
       - key: DEV_MODE
         value: "true"
+      - key: WA_DISABLED
+        value: "true"
